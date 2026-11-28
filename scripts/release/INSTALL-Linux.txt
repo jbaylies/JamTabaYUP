@@ -2,10 +2,9 @@ JamTabaYUP @VERSION@ for Linux
 ==============================
 
 A NINJAM client: jam online with musicians around the world. Standalone app
-plus VST3, CLAP and LV2 plugins. Built on Ubuntu 22.04: runs on Linux with glibc
-2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36 and newer). Use the x86_64
-download on a PC and the aarch64 one on 64-bit ARM, such as a Raspberry Pi 4
-or 5.
+plus VST3, CLAP and LV2 plugins, for 64-bit PCs (x86_64). Built on Ubuntu
+22.04: runs on Linux with glibc 2.35 or later (Ubuntu 22.04, Debian 12,
+Fedora 36 and newer).
 
 Manual: https://jbaylies.github.io/JamTabaYUP/
 Source: https://github.com/jbaylies/JamTabaYUP

@@ -4,7 +4,7 @@
 #   build-release/win-stage/   the stage folder of scripts/package_release.ps1,
 #                              copied over from the Windows machine
 #   build-release/linux-<arch>-stage/   from scripts/package_release_linux.sh,
-#                              for x86_64 and aarch64; each is optional
+#                              for x86_64 (optional)
 #
 #   scripts/make_release_zips.sh
 #
@@ -35,7 +35,7 @@ package() # platform label, stage folder, install text, licence platform [, buil
 package macOS "$build/stage" "$root/scripts/release/INSTALL-macOS.txt" macos
 package Windows-x64 "$build/win-stage" "$root/scripts/release/INSTALL-Windows.txt" windows
 linux_arches=""
-for arch in x86_64 aarch64; do
+for arch in x86_64; do
     [ -d "$build/linux-$arch-stage" ] || continue
     package "Linux-$arch" "$build/linux-$arch-stage" "$root/scripts/release/INSTALL-Linux.txt" linux "$build/linux-$arch"
     linux_arches="$linux_arches $arch"

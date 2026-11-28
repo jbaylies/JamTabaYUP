@@ -1,7 +1,8 @@
 #!/bin/sh
-# Builds the Linux release for the machine it runs on (x86_64 or aarch64), on
-# Linux. Leaves the stripped plugins and app in build-release/linux-<arch>-stage/,
-# where scripts/make_release_zips.sh picks them up.
+# Builds the Linux release for the machine it runs on, on Linux; only the
+# x86_64 build is released. Leaves the stripped plugins and app in
+# build-release/linux-<arch>-stage/, where scripts/make_release_zips.sh picks
+# them up.
 #
 #   scripts/package_release_linux.sh
 #
