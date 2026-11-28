@@ -233,9 +233,6 @@ void Globe::paintLand (yup::Graphics& g, yup::Point<float> centre, float radius)
     // part winds, to where it comes back. If the point straight behind the
     // globe is inside the ring, that closes the ring around the sea instead of
     // the land, so a rim circle the other way round flips it back.
-    //
-    // Each ring gets new Path objects: drawing is recorded and rendered at the
-    // end of the frame, so a path must not change after it has been drawn.
     constexpr float maxStep = 2.0f * degrees;    // longest straight piece of a ring
     constexpr float rimStep = 3.0f * degrees;    // of an arc along the rim
     const float backLatitude = -viewTilt, backLongitude = wrap (viewLongitude + 180.0f);

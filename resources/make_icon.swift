@@ -1,5 +1,5 @@
 // Draws the JamTabaYUP icon: a beat ring around the interval in progress.
-// swiftc resources/make_icon.swift -o /tmp/make_icon && /tmp/make_icon resources/icon.png
+// swiftc resources/make_icon.swift -o /tmp/make_icon && /tmp/make_icon resources/JamTabaYUP.png
 import AppKit
 
 let size: CGFloat = 1024

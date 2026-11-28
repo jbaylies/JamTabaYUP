@@ -25,7 +25,7 @@ public:
     explicit ServerBrowser (JamProcessor& processor);
     ~ServerBrowser() override;
 
-    /** Render thread, UI lock held: refreshes the list and animates the globe. */
+    /** Each frame, from the editor's refreshDisplay(): refreshes the list and animates the globe. */
     void tick (double frameSeconds);
 
     void resized() override;
@@ -37,8 +37,7 @@ private:
     void join (const std::string& host, int port, const std::string& password);
     void joinCustom();
     bool storeName();
-    void setStatus (yup::String text, bool isError);  // render thread or UI lock held
-    void postStatus (yup::String text, bool isError); // message thread
+    void setStatus (yup::String text, bool isError);
     void showOnGlobe (const net::PublicServer* server);
 
     JamProcessor& processor;

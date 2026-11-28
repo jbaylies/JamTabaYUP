@@ -50,7 +50,7 @@ class BeatBar final : public yup::Component
 public:
     explicit BeatBar (JamProcessor& processor) : processor (processor) {}
 
-    /** Render thread, UI lock held. */
+    /** Each frame, from the editor's refreshDisplay(). */
     void tick();
 
     void paint (yup::Graphics& g) override;
@@ -193,14 +193,14 @@ class JamRoom final : public yup::Component
 public:
     explicit JamRoom (JamProcessor& processor);
 
-    /** Message thread, inside runUiLocked(): rebuilds the remote strips. */
+    /** Message thread: rebuilds the remote strips. */
     void layoutChanged();
 
-    /** Message thread, inside runUiLocked(): shows or hides the licence
+    /** Message thread: shows or hides the licence
         prompt and makes room for the chord row. */
     void syncStructure();
 
-    /** Render thread, UI lock held: meters, tempo, chat, the beat bar. */
+    /** Each frame, from the editor's refreshDisplay(): meters, tempo, chat, the beat bar. */
     void tick (double frameSeconds);
 
     void resized() override;

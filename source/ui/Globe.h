@@ -37,11 +37,11 @@ public:
 
     Globe();
 
-    /** Render thread, UI lock held: the room shown, its pins, a title, and a
+    /** Each frame, from the editor's refreshDisplay(): the room shown, its pins, a title, and a
         note for people with no location. */
     void setRoom (yup::String title, std::vector<Pin> pins, int peopleWithoutLocation);
 
-    /** Render thread, UI lock held: turns the globe. */
+    /** Each frame, from the editor's refreshDisplay(): turns the globe. */
     void tick (double frameSeconds);
 
     void paint (yup::Graphics& g) override;

@@ -52,32 +52,29 @@ void JamEditor::showView()
     resized();
 }
 
-// Threads: YUP calls refreshDisplay() and paint() on its render thread and
-// timers and mouse events on the message thread. All per-frame work happens
-// in the tick below, under the UI lock; components are only added or removed
-// from the timer, under runUiLocked().
+// Threads: YUP calls refreshDisplay() and paint() on its render thread, but
+// only while it holds the message manager lock, so they never run at the same
+// time as timers and mouse events on the message thread. All per-frame work
+// happens in refreshDisplay(); components are only added or removed from the
+// timer.
 
 void JamEditor::timerCallback()
 {
-    ui::runUiLocked (*this, processor.getUiLock(), [this]
-    {
-        showView();
+    showView();
 
-        if (room != nullptr)
+    if (room != nullptr)
+    {
+        if (processor.uiModel().layoutVersion != seenLayout)
         {
-            if (processor.uiModel().layoutVersion != seenLayout)
-            {
-                seenLayout = processor.uiModel().layoutVersion;
-                room->layoutChanged();
-            }
-            room->syncStructure();
+            seenLayout = processor.uiModel().layoutVersion;
+            room->layoutChanged();
         }
-    });
+        room->syncStructure();
+    }
 }
 
 void JamEditor::refreshDisplay (double frameSeconds)
 {
-    std::lock_guard guard (processor.getUiLock());
     processor.updateUiModel();
 
     if (browser != nullptr)

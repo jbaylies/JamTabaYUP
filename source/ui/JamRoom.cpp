@@ -315,11 +315,8 @@ void ChannelStrip::showInputMenu()
             return;
         processor.getSettings().inputMode = static_cast<JamSettings::InputMode> (id - 1);
         processor.applySettings();
-        runUiLocked (*this, processor.getUiLock(), [this, id]
-        {
-            const char* names[] = { "In 1+2", "In 1", "In 2" };
-            inputButton.setText (names[id - 1]);
-        });
+        const char* names[] = { "In 1+2", "In 1", "In 2" };
+        inputButton.setText (names[id - 1]);
     });
 }
 
@@ -704,13 +701,10 @@ JamRoom::JamRoom (JamProcessor& p)
     };
     chatButton.onClick = [this]
     {
-        runUiLocked (*this, processor.getUiLock(), [this]
-        {
-            auto& s = processor.getSettings();
-            s.chatVisible = ! s.chatVisible;
-            chat.setVisible (s.chatVisible);
-            resized();
-        });
+        auto& s = processor.getSettings();
+        s.chatVisible = ! s.chatVisible;
+        chat.setVisible (s.chatVisible);
+        resized();
     };
     leaveButton.onClick = [this] { processor.disconnect(); };
 

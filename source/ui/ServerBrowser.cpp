@@ -35,20 +35,18 @@ bool isBot (const std::string& name)
 } // namespace
 
 //==============================================================================
-/** The list of rooms. Its data changes in the render thread's tick and is
-    read by mouse handlers on the message thread, which take the UI lock. */
+/** The list of rooms. Its data changes in the browser's per-frame tick and is
+    read by mouse handlers. */
 class ServerBrowser::RoomList final : public yup::Component
 {
 public:
-    explicit RoomList (std::recursive_mutex& lockToUse) : uiLock (lockToUse) {}
-
     std::function<void (const net::PublicServer&)> onJoin;
 
-    /** Render thread, UI lock held. */
+    /** Each frame, from the editor's refreshDisplay(). */
     const std::vector<net::PublicServer>& getServers() const noexcept { return servers; }
     const std::string& getHoveredAddress() const noexcept { return hoveredAddress; }
 
-    /** Render thread, UI lock held. */
+    /** Each frame, from the editor's refreshDisplay(). */
     void setServers (std::vector<net::PublicServer> newServers)
     {
         servers = std::move (newServers);
@@ -121,32 +119,26 @@ public:
 
     void mouseMove (const yup::MouseEvent& event) override
     {
-        std::lock_guard guard (uiLock);
         setHover (rowAt (event.getPosition()));
     }
 
     void mouseExit (const yup::MouseEvent&) override
     {
-        std::lock_guard guard (uiLock);
         setHover (-1);
     }
 
     void mouseUp (const yup::MouseEvent& event) override
     {
-        std::optional<net::PublicServer> chosen;
-        {
-            std::lock_guard guard (uiLock);
-            const int row = rowAt (event.getPosition());
-            if (row >= 0)
-                chosen = servers[static_cast<size_t> (row)];
-        }
-        if (chosen && onJoin)
-            onJoin (*chosen);
+        const int row = rowAt (event.getPosition());
+        if (row < 0 || ! onJoin)
+            return;
+
+        const auto chosen = servers[static_cast<size_t> (row)]; // a copy: joining can change the list
+        onJoin (chosen);
     }
 
     bool mouseWheel (const yup::MouseEvent& event, const yup::MouseWheelData& wheel) override
     {
-        std::lock_guard guard (uiLock);
         scroll = std::clamp (scroll - wheel.getDeltaY() * 40.0f, 0.0f, maxScroll());
         setHover (rowAt (event.getPosition()));
         repaint();
@@ -172,7 +164,7 @@ private:
         return std::max (0.0f, static_cast<float> (servers.size()) * (rowHeight + rowGap) - getHeight());
     }
 
-    void setHover (int row) // UI lock held
+    void setHover (int row)
     {
         if (row != hoverRow)
         {
@@ -183,7 +175,6 @@ private:
         }
     }
 
-    std::recursive_mutex& uiLock;
     std::vector<net::PublicServer> servers;
     std::string hoveredAddress;
     float scroll = 0.0f;
@@ -194,7 +185,7 @@ private:
 ServerBrowser::ServerBrowser (JamProcessor& p)
     : yup::Component ("ServerBrowser")
     , processor (p)
-    , rooms (std::make_unique<RoomList> (p.getUiLock()))
+    , rooms (std::make_unique<RoomList>())
 {
     setOpaque (true);
 
@@ -236,7 +227,7 @@ bool ServerBrowser::storeName()
 
     if (name.isEmpty())
     {
-        postStatus ("Choose a name first, so the others know who you are.", true);
+        setStatus ("Choose a name first, so the others know who you are.", true);
         nameField.focus();
         return false;
     }
@@ -248,7 +239,7 @@ void ServerBrowser::join (const std::string& host, int port, const std::string& 
 {
     if (! storeName())
         return;
-    postStatus ("Connecting to " + theme::str (host) + ":" + yup::String (port) + "...", false);
+    setStatus ("Connecting to " + theme::str (host) + ":" + yup::String (port) + "...", false);
     processor.connectTo (host, port, password);
 }
 
@@ -259,7 +250,7 @@ void ServerBrowser::joinCustom()
     const int port = address.containsChar (':') ? address.fromLastOccurrenceOf (":", false, false).getIntValue() : 2049;
     if (host.isEmpty() || port <= 0 || port > 65535)
     {
-        postStatus ("Type a server address as host:port, for example ninbot.com:2049.", true);
+        setStatus ("Type a server address as host:port, for example ninbot.com:2049.", true);
         addressField.focus();
         return;
     }
@@ -303,11 +294,6 @@ void ServerBrowser::showOnGlobe (const net::PublicServer* server)
     if (server->users.empty())
         withoutLocation = server->userCount;
     globe.setRoom (theme::str (globeAddress), std::move (pins), withoutLocation);
-}
-
-void ServerBrowser::postStatus (yup::String text, bool isError)
-{
-    runUiLocked (*this, processor.getUiLock(), [&] { setStatus (std::move (text), isError); });
 }
 
 void ServerBrowser::setStatus (yup::String text, bool isError)

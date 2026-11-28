@@ -63,16 +63,13 @@ public:
 
     /** The session as the UI sees it this frame. YUP paints on its own render
         thread, so the UI never reads the processor's live model: it reads this
-        copy, which only changes in updateUiModel(). Read it while holding the
-        UI lock, or from paint(). */
+        copy, which only changes in updateUiModel(). Read it from the message
+        thread, refreshDisplay() or paint(). */
     const SessionModel& uiModel() const noexcept { return *uiSnapshot; }
 
-    /** Render thread, with the UI lock held: takes the latest published model. */
+    /** Each frame, from the editor's refreshDisplay(): takes the latest published model. */
     void updateUiModel();
 
-    /** Guards UI state shared between the render thread and the message
-        thread. See ui::runUiLocked(). */
-    std::recursive_mutex& getUiLock() noexcept { return uiLock; }
     JamSettings& getSettings() noexcept { return settings; }
     ServerListService& getServerList() noexcept { return serverList; }
     bool isStandalone() const noexcept;
@@ -124,8 +121,7 @@ private:
     SessionModel model; // message thread only
     std::mutex publishLock;
     std::shared_ptr<const SessionModel> published; // the latest copy, guarded by publishLock
-    std::shared_ptr<const SessionModel> uiSnapshot; // the UI's copy, guarded by uiLock
-    std::recursive_mutex uiLock;
+    std::shared_ptr<const SessionModel> uiSnapshot; // the UI's copy
     JamSettings settings;
     ServerListService serverList;
     std::map<std::string, StripMemory> remoteMix;

@@ -16,23 +16,6 @@
 namespace jamtaba::ui
 {
 
-void runUiLocked (yup::Component& component, std::recursive_mutex& uiLock, const std::function<void()>& fn)
-{
-    // Always graphics context first, then the UI lock: the render thread
-    // takes them in the same order (it paints under the first, and its tick
-    // takes only the second, before painting).
-    const auto locked = [&]
-    {
-        std::lock_guard guard (uiLock);
-        fn();
-    };
-
-    if (auto* native = component.getNativeComponent())
-        native->runWithGraphicsContext (locked);
-    else
-        locked();
-}
-
 void drawText (yup::Graphics& g, const yup::String& text, const yup::Font& font,
                yup::Rectangle<float> area, yup::Color color, yup::Justification justification)
 {
@@ -486,8 +469,7 @@ LineEdit::LineEdit (yup::String placeholderText)
 
 void LineEdit::resized()
 {
-    const float height = 14.0f * 1.35f + 8.0f; // one line plus the editor's own 4 px margins
-    editor.setBounds (getLocalBounds().reduced (6.0f, 0.0f).withSizeKeepingCenter (getWidth() - 12.0f, height));
+    editor.setBounds (getLocalBounds().reduced (6.0f, 0.0f));
 }
 
 void LineEdit::paint (yup::Graphics& g)

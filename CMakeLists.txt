@@ -68,6 +68,7 @@ yup_audio_plugin (
     PLUGIN_VERSION "${target_version}"
     PLUGIN_DESCRIPTION "${plugin_description}"
     PLUGIN_URL "${plugin_url}"
+    PLUGIN_ICON_BIG "${CMAKE_CURRENT_LIST_DIR}/resources/JamTabaYUP.png"
     PLUGIN_IS_SYNTH OFF
     PLUGIN_IS_MONO OFF
     PLUGIN_CREATE_CLAP ON
@@ -77,7 +78,7 @@ yup_audio_plugin (
     PLUGIN_CREATE_LV2 ${create_lv2}
     PLUGIN_CREATE_AAX OFF
     PLUGIN_CREATE_STANDALONE ON
-    PLUGIN_CLAP_FEATURES audio-effect utility
+    PLUGIN_CLAP_FEATURES audio-effect utility mixing
     PLUGIN_VST3_CATEGORIES Fx Network
     PLUGIN_AU_MANUFACTURER "${plugin_au_manufacturer}"
     PLUGIN_AU_SUBTYPE "${plugin_au_subtype}"
@@ -88,43 +89,16 @@ yup_audio_plugin (
     MODULES
         yup::yup_gui
         yup::yup_audio_processors
-        libvorbis)
+        yup::libvorbis)
 
-# ==== The standalone app records from the audio interface, and macOS hands an
-# app silence unless its Info.plist says why it wants the microphone. YUP's
-# template has no such key, so the app gets its own copy of it.
+# ==== The standalone app's Info.plist: YUP's template files every app under
+# Developer Tools, so the app gets its own copy, filed under Music. It also says
+# why the app wants the microphone, which macOS needs before it hands the app
+# anything but silence.
 if (TARGET ${target_name}_standalone_plugin)
     set_target_properties (${target_name}_standalone_plugin PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_LIST_DIR}/cmake/StandaloneInfo.plist.in"
         MACOSX_BUNDLE_COPYRIGHT "${plugin_copyright}")
-endif()
-
-# ==== The standalone app's icon. yup_audio_plugin doesn't pass an icon on to
-# its standalone target, so the app gets YUP's own icon; it is swapped for ours
-# here: icons.icns and the Icon Composer catalog on macOS, the icon resource
-# script on Windows.
-if (TARGET ${target_name}_standalone_plugin)
-    set (standalone ${target_name}_standalone_plugin)
-    get_target_property (standalone_sources ${standalone} SOURCES)
-    if (standalone_sources) # none on Linux, which has no icon to replace
-        list (FILTER standalone_sources EXCLUDE REGEX "(icons\\.icns|Assets\\.car|_icon\\.rc)$")
-        set_property (TARGET ${standalone} PROPERTY SOURCES ${standalone_sources})
-    endif()
-
-    if (APPLE)
-        set (app_icon "${CMAKE_CURRENT_LIST_DIR}/resources/JamTabaYUP.icns")
-        get_target_property (standalone_resources ${standalone} RESOURCE)
-        list (FILTER standalone_resources EXCLUDE REGEX "(icons\\.icns|Assets\\.car)$")
-        list (APPEND standalone_resources "${app_icon}")
-        target_sources (${standalone} PRIVATE "${app_icon}")
-        set_target_properties (${standalone} PROPERTIES
-            RESOURCE "${standalone_resources}"
-            MACOSX_BUNDLE_ICON_FILE "JamTabaYUP.icns")
-    elseif (WIN32)
-        set (app_icon_rc "${CMAKE_CURRENT_BINARY_DIR}/JamTabaYUP_icon.rc")
-        file (WRITE "${app_icon_rc}" "1 ICON \"${CMAKE_CURRENT_LIST_DIR}/resources/JamTabaYUP.ico\"\n")
-        target_sources (${standalone} PRIVATE "${app_icon_rc}")
-    endif()
 endif()
 
 # ==== Install real copies of the VST3 and CLAP bundles. YUP symlinks them into
@@ -241,7 +215,7 @@ if (JAMTABA_BUILD_CLI)
             yup::yup_core
             yup::yup_events
             yup::yup_audio_basics
-            libvorbis)
+            yup::libvorbis)
 
     file (GLOB_RECURSE cli_sources CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_LIST_DIR}/tools/ninjam_cli/*.cpp"

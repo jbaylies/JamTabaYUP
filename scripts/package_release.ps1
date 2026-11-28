@@ -29,14 +29,6 @@ New-Item -ItemType Directory $stage | Out-Null
 $vst3 = Join-Path $stage 'JamTabaYUP.vst3'
 Copy-Item -Recurse (Join-Path $build 'VST3\Release\JamTabaYUP.vst3') $vst3
 
-# The VST3 SDK gives the bundle folder its default icon; ours replaces it
-$folderIcon = Join-Path $vst3 'PlugIn.ico'
-if (Test-Path $folderIcon) {
-    attrib -s -h $folderIcon
-    Copy-Item -Force (Join-Path $root 'resources\JamTabaYUP.ico') $folderIcon
-    attrib +s $folderIcon
-}
-
 Copy-Item (Join-Path $build 'CLAP\Release\JamTabaYUP.clap') (Join-Path $stage 'JamTabaYUP.clap')
 Copy-Item (Join-Path $build 'Release\JamTabaYUP.exe') (Join-Path $stage 'JamTabaYUP.exe')
 
