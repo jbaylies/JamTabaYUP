@@ -47,11 +47,12 @@ set (plugin_au_subtype "JmTb")
 set (plugin_copyright "GPL-2.0-or-later. Inspired by JamTaba 2 (Elieser de Jesus); NINJAM protocol (c) Cockos Incorporated.")
 
 # Audio in (the local channels) and the jam mix out
-# No LV2 yet. YUP's LV2 client leaves its timer thread running when the host
-# unloads the plugin, and JamProcessor starts a timer as soon as it is created,
-# so the host crashes right after its first scan. Turn it on once YUP stops
-# that thread on unload (see YUP_ISSUES.md).
-set (create_lv2 OFF)
+# LV2 is for Linux hosts; elsewhere the other formats cover them
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set (create_lv2 ON)
+else ()
+    set (create_lv2 OFF)
+endif ()
 
 yup_audio_plugin (
     TARGET_NAME ${target_name}

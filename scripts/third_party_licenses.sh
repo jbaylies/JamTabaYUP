@@ -50,6 +50,9 @@ section "CLAP" "MIT" "$ext/clap/LICENSE"
 if [ "$platform" = macos ]; then
     section "AudioUnitSDK" "Apache 2.0" "$ext/AudioUnitSDK/LICENSE.txt"
 fi
+if [ "$platform" = linux ]; then
+    section "LV2" "ISC" "$ext/lv2-sdk/COPYING"
+fi
 section "Rive Runtime" "MIT" "$third/rive/LICENSE"
 section "Rive Decoders" "MIT" "$third/rive_decoders/LICENSE"
 section "HarfBuzz" "Old MIT" "$third/harfbuzz/LICENSE"

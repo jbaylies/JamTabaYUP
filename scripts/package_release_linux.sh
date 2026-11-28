@@ -9,8 +9,8 @@
 # glibc or newer. The release is built on Ubuntu 22.04 (glibc 2.35). Needs
 # clang, ninja, CMake 3.31 and YUP's Linux packages.
 #
-# Building with JAMTABA_INSTALL_PLUGINS off leaves ~/.vst3 and ~/.clap alone.
-# No LV2 until YUP's LV2 client is fixed (see CMakeLists.txt).
+# Building with JAMTABA_INSTALL_PLUGINS off leaves ~/.vst3, ~/.clap and
+# ~/.lv2 alone.
 
 set -eu
 
@@ -29,12 +29,14 @@ cmake --build "$build"
 rm -rf "$stage"
 mkdir -p "$stage"
 cp -R "$build/VST3/Release/JamTabaYUP.vst3" "$stage/JamTabaYUP.vst3"
+cp -R "$build/LV2/JamTabaYUP.lv2" "$stage/JamTabaYUP.lv2"
 cp "$build/CLAP/JamTabaYUP.clap" "$stage/JamTabaYUP.clap"
 cp "$build/JamTabaYUP" "$stage/JamTabaYUP"
 
 # Release builds keep their symbols; the release doesn't need them
 strip --strip-unneeded \
     "$stage"/JamTabaYUP.vst3/Contents/*-linux/*.so \
+    "$stage"/JamTabaYUP.lv2/*.so \
     "$stage/JamTabaYUP.clap" \
     "$stage/JamTabaYUP"
 
