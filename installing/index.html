@@ -393,6 +393,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Linux
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#choosing-your-audio-interface-standalone-app" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -953,6 +964,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Linux
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#choosing-your-audio-interface-standalone-app" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1005,9 +1027,14 @@
 <td><code>JamTabaYUP.exe</code>, <code>.vst3</code>, <code>.clap</code></td>
 <td>64-bit Windows 10 or later</td>
 </tr>
+<tr>
+<td><code>JamTabaYUP-&lt;version&gt;-Linux-x86_64.tar.gz</code></td>
+<td><code>JamTabaYUP</code> app, <code>.vst3</code>, <code>.clap</code>, <code>.lv2</code></td>
+<td>64-bit x86 Linux with glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36 and newer)</td>
+</tr>
 </tbody>
 </table>
-<p>Each zip has an <code>INSTALL.txt</code> with the same steps as this page.</p>
+<p>Each download has an <code>INSTALL.txt</code> with the same steps as this page.</p>
 <h2 id="macos">macOS<a class="headerlink" href="#macos" title="Permanent link">&para;</a></h2>
 <p>Put the app anywhere, such as <code>/Applications</code>. For the plugins, copy each one
 into its folder. In Finder, use <strong>Go &gt; Go to Folder</strong> and paste the path;
@@ -1080,10 +1107,46 @@ though not every DAW scans those.</p>
 <p>The app isn't code-signed, so SmartScreen warns the first time: click <strong>More
 info</strong>, then <strong>Run anyway</strong>. If Windows asks whether JamTabaYUP may use the
 network, allow it.</p>
+<h2 id="linux">Linux<a class="headerlink" href="#linux" title="Permanent link">&para;</a></h2>
+<p>Unpack the <code>.tar.gz</code> and put the <code>JamTabaYUP</code> app anywhere, such as
+<code>~/.local/bin</code>. Copy the plugins into their folders, creating them if needed:</p>
+<table>
+<thead>
+<tr>
+<th>file</th>
+<th>folder</th>
+<th>for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>JamTabaYUP.vst3</code> (a folder: copy all of it)</td>
+<td><code>~/.vst3</code></td>
+<td>Bitwig, Reaper, Ardour</td>
+</tr>
+<tr>
+<td><code>JamTabaYUP.clap</code></td>
+<td><code>~/.clap</code></td>
+<td>Bitwig, Reaper</td>
+</tr>
+<tr>
+<td><code>JamTabaYUP.lv2</code> (a folder: copy all of it)</td>
+<td><code>~/.lv2</code></td>
+<td>Ardour, Carla, Zrythm</td>
+</tr>
+</tbody>
+</table>
+<p>For every user on the machine, use <code>/usr/lib/vst3</code>, <code>/usr/lib/clap</code> and
+<code>/usr/lib/lv2</code> instead. From a terminal, in the unpacked folder:</p>
+<pre><code class="language-bash">mkdir -p ~/.vst3 ~/.clap ~/.lv2 &amp;&amp; cp -r JamTabaYUP.vst3 ~/.vst3/ &amp;&amp; cp JamTabaYUP.clap ~/.clap/ &amp;&amp; cp -r JamTabaYUP.lv2 ~/.lv2/
+</code></pre>
+<p>The app and the plugins need an X11 or XWayland desktop with OpenGL 4.5. A
+Raspberry Pi's GPU doesn't offer that, so there's no ARM build.</p>
 <h2 id="choosing-your-audio-interface-standalone-app">Choosing your audio interface (standalone app)<a class="headerlink" href="#choosing-your-audio-interface-standalone-app" title="Permanent link">&para;</a></h2>
 <p>Click <strong>Settings</strong> at the top of the window, choose your audio interface, its
 inputs and outputs, and the smallest buffer size that plays without crackles.
-On Windows the app uses Windows Audio (WASAPI); ASIO isn't supported yet.</p>
+On Windows the app uses Windows Audio (WASAPI); ASIO isn't supported yet. On
+Linux it uses ALSA or JACK (PipeWire's ALSA and JACK support work too).</p>
 
 
 

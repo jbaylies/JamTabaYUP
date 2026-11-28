@@ -1029,8 +1029,11 @@
 
 <h1 id="building-and-testing">Building and testing<a class="headerlink" href="#building-and-testing" title="Permanent link">&para;</a></h1>
 <h2 id="building">Building<a class="headerlink" href="#building" title="Permanent link">&para;</a></h2>
-<p>You need CMake 3.31 or later, plus Xcode's command line tools on macOS or
-Visual Studio 2022 (or its Build Tools) with the C++ workload on Windows.</p>
+<p>You need CMake 3.31 or later, plus Xcode's command line tools on macOS,
+Visual Studio 2022 (or its Build Tools) with the C++ workload on Windows, or
+clang and YUP's Linux packages on Linux. On Ubuntu or Debian:</p>
+<pre><code class="language-bash">sudo apt install clang ninja-build libasound2-dev libjack-jackd2-dev libcurl4-openssl-dev libfreetype6-dev libfontconfig1-dev libx11-dev libxcursor-dev libxext-dev libxi-dev libxinerama-dev libxrandr-dev libxkbcommon-dev libgl1-mesa-dev libegl1-mesa-dev
+</code></pre>
 <pre><code class="language-bash">git clone --recurse-submodules https://github.com/jbaylies/JamTabaYUP.git
 </code></pre>
 <pre><code class="language-bash">cd JamTabaYUP &amp;&amp; cmake -S . -B build -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build -j
@@ -1039,7 +1042,8 @@ Visual Studio 2022 (or its Build Tools) with the C++ workload on Windows.</p>
 On Windows, configure with <code>-G "Visual Studio 17 2022" -A x64</code> and build with
 <code>cmake --build build --config Release --parallel</code>.</p>
 <p>The first configure downloads YUP's dependencies (SDL, the plugin SDKs).
-Builds install the VST3 and CLAP plugins into your per-user plugin folders;
+Builds install the VST3 and CLAP plugins (and the LV2 on Linux) into your
+per-user plugin folders;
 pass <code>-DJAMTABA_INSTALL_PLUGINS=OFF</code> to skip that.</p>
 <h2 id="layout">Layout<a class="headerlink" href="#layout" title="Permanent link">&para;</a></h2>
 <table>
@@ -1105,13 +1109,17 @@ optionally <code>JAMTABA_NAME</code>) before launching it:</p>
 <pre><code class="language-bash">JAMTABA_CONNECT=localhost:20490 JAMTABA_NAME=me build/JamTabaYUP.app/Contents/MacOS/JamTabaYUP
 </code></pre>
 <h2 id="releases">Releases<a class="headerlink" href="#releases" title="Permanent link">&para;</a></h2>
-<p>Releases are built locally, on macOS and on Windows:</p>
+<p>Releases are built locally, on macOS, Windows and Linux:</p>
 <ol>
 <li><code>scripts/package_release.sh</code> on the Mac.</li>
 <li><code>scripts\package_release.ps1</code> on Windows.</li>
 <li>Copy the Windows <code>build-release\stage</code> folder to <code>build-release/win-stage</code>
    on the Mac.</li>
-<li><code>scripts/make_release_zips.sh</code> writes both zips to <code>build-release/dist</code>.</li>
+<li><code>scripts/package_release_linux.sh</code> on x86_64 Linux, on Ubuntu 22.04 so the
+   release runs on glibc 2.35 and later. Copy its <code>build-release/linux-x86_64</code>
+   and <code>build-release/linux-x86_64-stage</code> folders to the Mac.</li>
+<li><code>scripts/make_release_zips.sh</code> writes the zips and the Linux <code>.tar.gz</code> to
+   <code>build-release/dist</code>.</li>
 </ol>
 <h2 id="the-manual">The manual<a class="headerlink" href="#the-manual" title="Permanent link">&para;</a></h2>
 <p>The manual is built with <a href="https://www.mkdocs.org">MkDocs</a> and the Material
