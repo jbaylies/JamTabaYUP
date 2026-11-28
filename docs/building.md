@@ -2,8 +2,13 @@
 
 ## Building
 
-You need CMake 3.31 or later, plus Xcode's command line tools on macOS or
-Visual Studio 2022 (or its Build Tools) with the C++ workload on Windows.
+You need CMake 3.31 or later, plus Xcode's command line tools on macOS,
+Visual Studio 2022 (or its Build Tools) with the C++ workload on Windows, or
+clang and YUP's Linux packages on Linux. On Ubuntu or Debian:
+
+```bash
+sudo apt install clang ninja-build libasound2-dev libjack-jackd2-dev libcurl4-openssl-dev libfreetype6-dev libfontconfig1-dev libx11-dev libxcursor-dev libxext-dev libxi-dev libxinerama-dev libxrandr-dev libxkbcommon-dev libgl1-mesa-dev libegl1-mesa-dev
+```
 
 ```bash
 git clone --recurse-submodules https://github.com/jbaylies/JamTabaYUP.git
@@ -18,7 +23,8 @@ On Windows, configure with `-G "Visual Studio 17 2022" -A x64` and build with
 `cmake --build build --config Release --parallel`.
 
 The first configure downloads YUP's dependencies (SDL, the plugin SDKs).
-Builds install the VST3 and CLAP plugins into your per-user plugin folders;
+Builds install the VST3 and CLAP plugins (and the LV2 on Linux) into your
+per-user plugin folders;
 pass `-DJAMTABA_INSTALL_PLUGINS=OFF` to skip that.
 
 ## Layout
@@ -75,13 +81,17 @@ JAMTABA_CONNECT=localhost:20490 JAMTABA_NAME=me build/JamTabaYUP.app/Contents/Ma
 
 ## Releases
 
-Releases are built locally, on macOS and on Windows:
+Releases are built locally, on macOS, Windows and Linux:
 
 1. `scripts/package_release.sh` on the Mac.
 2. `scripts\package_release.ps1` on Windows.
 3. Copy the Windows `build-release\stage` folder to `build-release/win-stage`
    on the Mac.
-4. `scripts/make_release_zips.sh` writes both zips to `build-release/dist`.
+4. `scripts/package_release_linux.sh` on x86_64 Linux, on Ubuntu 22.04 so the
+   release runs on glibc 2.35 and later. Copy its `build-release/linux-x86_64`
+   and `build-release/linux-x86_64-stage` folders to the Mac.
+5. `scripts/make_release_zips.sh` writes the zips and the Linux `.tar.gz` to
+   `build-release/dist`.
 
 ## The manual
 

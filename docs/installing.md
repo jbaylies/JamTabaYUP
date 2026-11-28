@@ -7,8 +7,9 @@ Download the zip for your system from the
 |---|---|---|
 | `JamTabaYUP-<version>-macOS.zip` | `JamTabaYUP.app`, `.component` (AU), `.vst3`, `.clap` | macOS 11 or later, Apple Silicon or Intel |
 | `JamTabaYUP-<version>-Windows-x64.zip` | `JamTabaYUP.exe`, `.vst3`, `.clap` | 64-bit Windows 10 or later |
+| `JamTabaYUP-<version>-Linux-x86_64.tar.gz` | `JamTabaYUP` app, `.vst3`, `.clap`, `.lv2` | 64-bit x86 Linux with glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36 and newer) |
 
-Each zip has an `INSTALL.txt` with the same steps as this page.
+Each download has an `INSTALL.txt` with the same steps as this page.
 
 ## macOS
 
@@ -59,8 +60,30 @@ The app isn't code-signed, so SmartScreen warns the first time: click **More
 info**, then **Run anyway**. If Windows asks whether JamTabaYUP may use the
 network, allow it.
 
+## Linux
+
+Unpack the `.tar.gz` and put the `JamTabaYUP` app anywhere, such as
+`~/.local/bin`. Copy the plugins into their folders, creating them if needed:
+
+| file | folder | for |
+|---|---|---|
+| `JamTabaYUP.vst3` (a folder: copy all of it) | `~/.vst3` | Bitwig, Reaper, Ardour |
+| `JamTabaYUP.clap` | `~/.clap` | Bitwig, Reaper |
+| `JamTabaYUP.lv2` (a folder: copy all of it) | `~/.lv2` | Ardour, Carla, Zrythm |
+
+For every user on the machine, use `/usr/lib/vst3`, `/usr/lib/clap` and
+`/usr/lib/lv2` instead. From a terminal, in the unpacked folder:
+
+```bash
+mkdir -p ~/.vst3 ~/.clap ~/.lv2 && cp -r JamTabaYUP.vst3 ~/.vst3/ && cp JamTabaYUP.clap ~/.clap/ && cp -r JamTabaYUP.lv2 ~/.lv2/
+```
+
+The app and the plugins need an X11 or XWayland desktop with OpenGL 4.5. A
+Raspberry Pi's GPU doesn't offer that, so there's no ARM build.
+
 ## Choosing your audio interface (standalone app)
 
 Click **Settings** at the top of the window, choose your audio interface, its
 inputs and outputs, and the smallest buffer size that plays without crackles.
-On Windows the app uses Windows Audio (WASAPI); ASIO isn't supported yet.
+On Windows the app uses Windows Audio (WASAPI); ASIO isn't supported yet. On
+Linux it uses ALSA or JACK (PipeWire's ALSA and JACK support work too).

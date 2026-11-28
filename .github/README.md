@@ -32,15 +32,16 @@ the private server, MIDI sync and translations. See the plan for the full list.
 
 ## Download
 
-Builds for macOS (universal, macOS 11+) and Windows (x64) are on the
+Builds for macOS (universal, macOS 11+), Windows (x64) and Linux (x86_64) are on the
 [releases page](https://github.com/jbaylies/JamTabaYUP/releases), with install
 steps in each zip. They aren't code-signed: see
 [Installing](https://jbaylies.github.io/JamTabaYUP/installing/).
 
 ## Building
 
-Needs CMake 3.31+, plus Xcode's command line tools on macOS or Visual Studio 2022
-(or its Build Tools) with the C++ workload on Windows.
+Needs CMake 3.31+, plus Xcode's command line tools on macOS, Visual Studio 2022
+(or its Build Tools) with the C++ workload on Windows, or clang and YUP's Linux
+packages on Linux (see [Building](docs/building.md)).
 
 ```bash
 git clone --recurse-submodules https://github.com/jbaylies/JamTabaYUP.git
